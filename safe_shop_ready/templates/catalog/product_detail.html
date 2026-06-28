@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — SAFE IT PARK{% endblock %}
+{% block description %}{{ product.description|truncatechars:160 }}{% endblock %}
+{% block content %}
+<div style="padding:2rem 0 4rem;">
+  <div class="container">
+
+    <!-- BREADCRUMB -->
+    <nav style="margin-bottom:1.5rem;font-size:.8125rem;color:var(--muted);">
+      <a href="{% url 'core:home' %}">Главная</a> /
+      <a href="{% url 'catalog:list' %}"> Каталог</a> /
+      <a href="{{ product.category.get_absolute_url }}"> {{ product.category.name }}</a> /
+      <span style="color:var(--text);"> {{ product.name|truncatechars:30 }}</span>
+    </nav>
+
+    <div class="row g-5">
+      <!-- GALLERY -->
+      <div class="col-lg-6">
+        <div class="card-s p-3" style="margin-bottom:12px;">
+          {% if product.images.all %}
+          <div id="mainImg" style="height:380px;border-radius:8px;overflow:hidden;background:var(--bg2);display:flex;align-items:center;justify-content:center;cursor:zoom-in;" onclick="openZoom(this.querySelector('img').src)">
+            <img id="mainImgEl" src="{{ product.images.first.image.url }}" alt="{{ product.name }}" style="max-width:100%;max-height:100%;object-fit:contain;">
+          </div>
+          {% if product.images.count > 1 %}
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            {% for img in product.images.all %}
+            <div onclick="switchImg('{{ img.image.url }}')" class="img-thumb" style="width:64px;height:64px;border-radius:6px;overflow:hidden;cursor:pointer;border:2px solid {% if forloop.first %}var(--text){% else %}var(--border){% endif %};">
+              <img src="{{ img.image.url }}" style="width:100%;height:100%;object-fit:cover;">
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% else %}
+          <div style="height:380px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:var(--bg2);border-radius:8px;color:var(--muted);"><i class="bi bi-camera"></i></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- INFO -->
+      <div class="col-lg-6">
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          {% if product.is_new %}<span class="p-badge p-badge-new">Новинка</span>{% endif %}
+          {% if product.is_hit %}<span class="p-badge p-badge-hit">Хит</span>{% endif %}
+          {% if product.discount_percent %}<span class="p-badge p-badge-sale">−{{ product.discount_percent }}%</span>{% endif %}
+        </div>
+
+        <h1 style="font-size:1.5rem;font-weight:700;letter-spacing:-.02em;margin-bottom:1rem;line-height:1.3;">{{ product.name }}</h1>
+
+        <div style="margin-bottom:1rem;">
+          <span style="font-size:2rem;font-weight:700;">{{ product.price|floatformat:0 }} сом</span>
+          {% if product.old_price %}<span style="font-size:1rem;text-decoration:line-through;color:var(--muted);margin-left:10px;">{{ product.old_price|floatformat:0 }} сом</span>{% endif %}
+        </div>
+
+        {% if product.stock > 0 %}
+        <div style="margin-bottom:1.25rem;">
+          <span class="stock-in"><i class="bi bi-check-circle me-1"></i>В наличии: {{ product.stock }} шт.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+          <div style="display:flex;align-items:center;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+            <button onclick="changeQty(-1)" style="background:none;border:none;width:36px;height:38px;cursor:pointer;font-size:1.1rem;">−</button>
+            <span id="qty" style="min-width:36px;text-align:center;font-weight:600;font-size:.9375rem;">1</span>
+            <button onclick="changeQty(1)" style="background:none;border:none;width:36px;height:38px;cursor:pointer;font-size:1.1rem;">+</button>
+          </div>
+          <button class="btn-dark" style="flex:1;justify-content:center;" onclick="addToCart({{ product.pk }}, parseInt(document.getElementById('qty').textContent))">
+            <i class="bi bi-bag me-2"></i>В корзину
+          </button>
+        </div>
+        {% else %}
+        <div style="margin-bottom:1.25rem;"><span class="stock-out"><i class="bi bi-x-circle me-1"></i>Нет в наличии</span></div>
+        {% endif %}
+
+        <a href="https://wa.me/996999020404?text=Здравствуйте!%20Интересует%20товар:%20{{ product.name|urlencode }}" class="btn-light w-100 d-block text-center mb-4" target="_blank" style="justify-content:center;"><i class="bi bi-whatsapp me-2"></i>Уточнить в WhatsApp</a>
+
+        {% if specs %}
+        <div class="card-s p-4 mb-3">
+          <div style="font-weight:700;font-size:.9rem;margin-bottom:12px;">Характеристики</div>
+          <table style="width:100%;font-size:.8375rem;">
+          {% for k,v in specs %}
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:7px 0;color:var(--muted);width:45%;">{{ k }}</td>
+              <td style="padding:7px 0;font-weight:500;">{{ v }}</td>
+            </tr>
+          {% endfor %}
+          </table>
+        </div>
+        {% endif %}
+
+        {% if product.description %}
+        <div class="card-s p-4">
+          <div style="font-weight:700;font-size:.9rem;margin-bottom:10px;">Описание</div>
+          <div style="font-size:.875rem;color:var(--muted);line-height:1.65;">{{ product.description|linebreaksbr }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if related %}
+    <div style="margin-top:3rem;">
+      <div class="sec-title">Похожие товары</div>
+      <div class="row g-3">
+      {% for p in related %}
+        <div class="col-6 col-md-4 col-lg-3">{% include 'partials/product_card.html' with product=p %}</div>
+      {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<div id="zoomModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9998;cursor:zoom-out;align-items:center;justify-content:center;" onclick="this.style.display='none'">
+  <img id="zoomImg" src="" style="max-width:90vw;max-height:90vh;object-fit:contain;border-radius:8px;">
+</div>
+
+<script>
+function changeQty(d){const el=document.getElementById('qty');el.textContent=Math.max(1,parseInt(el.textContent)+d);}
+function switchImg(src){
+  document.getElementById('mainImgEl').src=src;
+  document.querySelectorAll('.img-thumb').forEach(t=>{t.style.borderColor=t.querySelector('img').src===src?'var(--text)':'var(--border)';});
+}
+function openZoom(src){document.getElementById('zoomImg').src=src;document.getElementById('zoomModal').style.display='flex';}
+</script>
+{% endblock %}

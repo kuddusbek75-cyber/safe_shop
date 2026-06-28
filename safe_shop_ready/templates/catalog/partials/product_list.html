@@ -1,0 +1,9 @@
+{% load static %}
+{% for p in products %}
+<div class="col-6 col-md-4 col-xl-3">{% include 'partials/product_card.html' with product=p %}</div>
+{% empty %}
+<div class="col-12 text-center py-5">
+  <i class="bi bi-search" style="font-size:3rem;color:#d1d5db;display:block;margin-bottom:12px;"></i>
+  <div style="color:#6b7280;">Товары не найдены</div>
+</div>
+{% endfor %}

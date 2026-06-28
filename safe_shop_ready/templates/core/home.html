@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}SAFE — Видеонаблюдение и техника в г. Манас{% endblock %}
+{% block content %}
+
+<!-- HERO — чистый минимализм -->
+<section style="background:#1a56db;padding:2rem 0 1.8rem;">
+  <div class="container">
+    <div class="row align-items-center g-3">
+      <div class="col-12 col-md-7">
+        <h1 style="font-size:clamp(2.6rem,7vw,4rem);font-weight:900;color:#fff;line-height:1;letter-spacing:-2px;font-style:italic;margin-bottom:8px;">
+          <span style="color:#FFD700;">S</span>AFE
+        </h1>
+        <p style="color:rgba(255,255,255,.75);font-size:.9rem;margin-bottom:18px;">Видеонаблюдение, ноутбуки, ПК, рации, роутеры и принтеры — г. Манас, рынок Байел</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+          <a href="{% url 'catalog:list' %}" style="display:inline-flex;align-items:center;gap:7px;background:#FFD700;color:#111;padding:11px 20px;border-radius:7px;font-weight:800;font-size:.875rem;text-decoration:none;">
+            <i class="bi bi-grid-fill"></i>Каталог
+          </a>
+          <a href="https://wa.me/996999020404" target="_blank" style="display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);color:#fff;padding:11px 18px;border-radius:7px;font-weight:700;font-size:.875rem;border:1px solid rgba(255,255,255,.25);text-decoration:none;">
+            <i class="bi bi-whatsapp" style="color:#4ade80;"></i>WhatsApp
+          </a>
+        </div>
+        <!-- Phones -->
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <a href="tel:+996999020404" style="color:rgba(255,255,255,.85);font-size:.8rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px;"><i class="bi bi-telephone-fill" style="color:#FFD700;font-size:.7rem;"></i>0999 02 04 04</a>
+          <span style="color:rgba(255,255,255,.3);">·</span>
+          <a href="tel:+996755121515" style="color:rgba(255,255,255,.85);font-size:.8rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px;"><i class="bi bi-telephone-fill" style="color:#FFD700;font-size:.7rem;"></i>0755 12 15 15</a>
+          <span style="color:rgba(255,255,255,.3);">·</span>
+          <a href="tel:+996223331515" style="color:rgba(255,255,255,.85);font-size:.8rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px;"><i class="bi bi-telephone-fill" style="color:#FFD700;font-size:.7rem;"></i>0223 33 15 15</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container" style="padding-top:28px;padding-bottom:48px;">
+
+  <!-- CATEGORIES -->
+  {% if categories %}
+  <section style="margin-bottom:32px;">
+    <div class="sec-head">Категории</div>
+    <div class="row g-2">
+    {% for cat in categories %}
+      <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+        <a href="{{ cat.get_absolute_url }}" class="cat-tile">
+          <div class="cat-tile-icon">{{ cat.icon }}</div>
+          <div class="cat-tile-name">{{ cat.name }}</div>
+        </a>
+      </div>
+    {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- HIT PRODUCTS -->
+  {% if hit_products %}
+  <section style="margin-bottom:32px;">
+    <div class="sec-head">Популярные товары</div>
+    <div class="row g-3">
+    {% for p in hit_products %}
+      <div class="col-6 col-md-4 col-xl-3">{% include 'partials/product_card.html' with product=p %}</div>
+    {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+      <a href="{% url 'catalog:list' %}" class="btn-outline-blue">Все товары <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- NEW PRODUCTS -->
+  {% if new_products %}
+  <section style="margin-bottom:32px;">
+    <div class="sec-head">Новинки</div>
+    <div class="row g-3">
+    {% for p in new_products %}
+      <div class="col-6 col-md-4 col-xl-3">{% include 'partials/product_card.html' with product=p %}</div>
+    {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if all_products %}
+  <section style="margin-bottom:32px;">
+    <div class="sec-head">Все товары</div>
+    <div class="row g-3">
+    {% for p in all_products %}
+      <div class="col-6 col-md-4 col-xl-3">{% include 'partials/product_card.html' with product=p %}</div>
+    {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+      <a href="{% url 'catalog:list' %}" class="btn-blue">Смотреть весь каталог <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- WA CHANNEL — минималистичный баннер -->
+  <section>
+    <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:12px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <i class="bi bi-whatsapp" style="font-size:1.6rem;color:#16a34a;"></i>
+        <div>
+          <div style="font-weight:700;font-size:.9rem;color:#111;">Подпишитесь на наш WhatsApp канал</div>
+          <div style="color:#6b7280;font-size:.8rem;">Акции и новинки каждую неделю</div>
+        </div>
+      </div>
+      <a href="https://whatsapp.com/channel/0029Vb8Y7htHAdNOKC63Fq1I" target="_blank" style="display:inline-flex;align-items:center;gap:7px;background:#16a34a;color:#fff;padding:10px 18px;border-radius:7px;font-weight:700;font-size:.85rem;text-decoration:none;">
+        Подписаться
+      </a>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

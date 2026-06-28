@@ -1,0 +1,26 @@
+<a href="{{ product.get_absolute_url }}" class="prod-card">
+  <div class="prod-card-img">
+    {% if product.main_image %}
+    <img src="{{ product.main_image.image.url }}" alt="{{ product.name }}" loading="lazy">
+    {% else %}
+    <span style="font-size:3rem;opacity:.3;">📦</span>
+    {% endif %}
+  </div>
+  <div class="prod-card-body">
+    {% if product.is_new or product.is_hit or product.discount_percent %}
+    <div class="prod-card-badges">
+      {% if product.is_new %}<span class="badge-new">НОВИНКА</span>{% endif %}
+      {% if product.is_hit %}<span class="badge-hit">ХИТ</span>{% endif %}
+      {% if product.discount_percent %}<span class="badge-sale">-{{ product.discount_percent }}%</span>{% endif %}
+    </div>
+    {% endif %}
+    <div class="prod-card-name">{{ product.name }}</div>
+    <div style="display:flex;align-items:baseline;gap:4px;margin-top:auto;">
+      <span class="prod-card-price">{{ product.price|floatformat:0 }} сом</span>
+      {% if product.old_price %}<span class="prod-card-old">{{ product.old_price|floatformat:0 }} сом</span>{% endif %}
+    </div>
+    <button class="btn-add-cart" onclick="event.preventDefault();addToCart({{ product.pk }})">
+      <i class="bi bi-bag-plus me-1"></i>В корзину
+    </button>
+  </div>
+</a>

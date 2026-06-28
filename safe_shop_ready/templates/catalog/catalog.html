@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Каталог — SAFE{% endblock %}
+{% block content %}
+<div class="container" style="padding:24px 0 48px;">
+  <div class="row g-4">
+
+    <!-- SIDEBAR -->
+    <div class="col-lg-3">
+      <div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;overflow:hidden;position:sticky;top:70px;">
+
+        <!-- Blue catalog header like Delta -->
+        <div style="background:#1a56db;color:#fff;padding:14px 18px;font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:8px;">
+          <i class="bi bi-grid-fill"></i>Категории товаров
+        </div>
+
+        <!-- Categories list -->
+        <div style="padding:8px 0;">
+          <a href="{% url 'catalog:list' %}{% if q %}?q={{ q }}{% endif %}"
+             style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:.85rem;font-weight:{% if not category_slug %}700{% else %}500{% endif %};color:{% if not category_slug %}#1a56db{% else %}#374151{% endif %};border-left:3px solid {% if not category_slug %}#1a56db{% else %}transparent{% endif %};text-decoration:none;transition:.15s;"
+             onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='transparent'">
+            <i class="bi bi-grid"></i>Все товары
+          </a>
+          {% for cat in categories %}
+          <a href="{{ cat.get_absolute_url }}"
+             style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:.85rem;font-weight:{% if cat.slug == category_slug %}700{% else %}500{% endif %};color:{% if cat.slug == category_slug %}#1a56db{% else %}#374151{% endif %};border-left:3px solid {% if cat.slug == category_slug %}#1a56db{% else %}transparent{% endif %};text-decoration:none;transition:.15s;"
+             onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='transparent'">
+            {{ cat.icon }} {{ cat.name }}
+          </a>
+          {% endfor %}
+        </div>
+
+        <!-- Price filter -->
+        <div style="border-top:1px solid #e5e7eb;padding:14px 16px;">
+          <div style="font-size:.78rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Цена (сом)</div>
+          <form method="get" id="price-form">
+            {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+            {% if category_slug %}<input type="hidden" name="category" value="{{ category_slug }}">{% endif %}
+            {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+            <div class="row g-2">
+              <div class="col-6"><input type="number" name="min_price" value="{{ min_price }}" class="form-control" placeholder="От" style="font-size:.82rem;padding:8px;"></div>
+              <div class="col-6"><input type="number" name="max_price" value="{{ max_price }}" class="form-control" placeholder="До" style="font-size:.82rem;padding:8px;"></div>
+            </div>
+            <button type="submit" class="btn-blue w-100 mt-2 justify-content-center" style="padding:9px;font-size:.82rem;">Применить</button>
+          </form>
+        </div>
+
+        <!-- WA Contact block like Delta -->
+        <div style="border-top:1px solid #e5e7eb;padding:14px 16px;">
+          <a href="https://wa.me/996999020404" target="_blank" style="display:flex;align-items:center;gap:10px;background:#dcfce7;border-radius:8px;padding:10px 12px;text-decoration:none;margin-bottom:8px;">
+            <i class="bi bi-whatsapp fs-4" style="color:#16a34a;"></i>
+            <div><div style="font-size:.78rem;font-weight:700;color:#111;">0999 02 04 04</div><div style="font-size:.7rem;color:#6b7280;">г. Манас, рынок Байел</div></div>
+          </a>
+          <a href="https://wa.me/996755121515" target="_blank" style="display:flex;align-items:center;gap:10px;background:#dcfce7;border-radius:8px;padding:10px 12px;text-decoration:none;">
+            <i class="bi bi-whatsapp fs-4" style="color:#16a34a;"></i>
+            <div><div style="font-size:.78rem;font-weight:700;color:#111;">0755 12 15 15</div><div style="font-size:.7rem;color:#6b7280;">Пн–Вс: 09:00–19:00</div></div>
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="col-lg-9">
+
+      <!-- Top bar: search + sort -->
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+        <form method="get" style="flex:1;min-width:200px;display:flex;gap:8px;">
+          {% if category_slug %}<input type="hidden" name="category" value="{{ category_slug }}">{% endif %}
+          {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+          <input type="text" name="q" value="{{ q }}" placeholder="Поиск в каталоге..." class="form-control" style="flex:1;">
+          <button type="submit" class="btn-blue" style="padding:10px 16px;"><i class="bi bi-search"></i></button>
+        </form>
+        <form method="get" style="display:flex;align-items:center;gap:6px;">
+          {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+          {% if category_slug %}<input type="hidden" name="category" value="{{ category_slug }}">{% endif %}
+          {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
+          {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
+          <span style="font-size:.8rem;color:#6b7280;white-space:nowrap;">Сортировка:</span>
+          <select name="sort" class="form-select" style="font-size:.82rem;padding:8px 10px;min-width:150px;" onchange="this.form.submit()">
+            <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Новые</option>
+            <option value="price" {% if sort == 'price' %}selected{% endif %}>Цена ↑</option>
+            <option value="-price" {% if sort == '-price' %}selected{% endif %}>Цена ↓</option>
+            <option value="name" {% if sort == 'name' %}selected{% endif %}>По названию</option>
+          </select>
+        </form>
+      </div>
+
+      <!-- Result count + breadcrumb -->
+      <div style="font-size:.82rem;color:#6b7280;margin-bottom:14px;">
+        {% if q %}Результаты поиска: «{{ q }}» — {% endif %}
+        <strong style="color:#111;">{{ products|length }}</strong> товаров
+        {% if category_slug %} в категории{% endif %}
+      </div>
+
+      <!-- Product Grid -->
+      <div class="row g-3" id="product-grid">
+        {% for p in products %}
+        <div class="col-6 col-md-4 col-xl-3">{% include 'partials/product_card.html' with product=p %}</div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+          <i class="bi bi-search" style="font-size:3rem;color:#d1d5db;display:block;margin-bottom:12px;"></i>
+          <div style="color:#6b7280;font-size:.9rem;">Товары не найдены. <a href="{% url 'catalog:list' %}" style="color:#1a56db;font-weight:700;">Сбросить фильтры</a></div>
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

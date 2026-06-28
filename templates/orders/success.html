@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Заказ оформлен — SAFE IT PARK{% endblock %}
+{% block content %}
+<div style="padding:4rem 0;text-align:center;">
+  <div class="container" style="max-width:520px;">
+    <div style="font-size:3rem;margin-bottom:1rem;">✓</div>
+    <h2 style="font-size:1.5rem;font-weight:700;margin-bottom:.75rem;">Заказ принят!</h2>
+    <p style="color:var(--muted);margin-bottom:2rem;font-size:.9rem;">Заказ <strong>#{{ order.pk }}</strong> оформлен. Менеджер свяжется с вами в ближайшее время.</p>
+    <div class="card-s p-4 mb-2 text-start">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.875rem;"><span style="color:var(--muted);">Имя</span><span style="font-weight:600;">{{ order.name }}</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.875rem;"><span style="color:var(--muted);">Телефон</span><span style="font-weight:600;">{{ order.phone }}</span></div>
+      {% if order.address %}<div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.875rem;"><span style="color:var(--muted);">Адрес</span><span style="font-weight:600;">{{ order.address }}</span></div>{% endif %}
+      <div style="border-top:1px solid var(--border);margin-top:8px;padding-top:12px;display:flex;justify-content:space-between;font-size:1rem;font-weight:700;"><span>Итого</span><span>{{ order.total|floatformat:0 }} сом</span></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:1.5rem;">
+      <a href="https://wa.me/996999020404?text=Мой%20заказ%20%23{{ order.pk }}%20оформлен!" class="btn-dark" target="_blank"><i class="bi bi-whatsapp me-2"></i>WhatsApp</a>
+      <a href="{% url 'catalog:list' %}" class="btn-light">Продолжить покупки</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

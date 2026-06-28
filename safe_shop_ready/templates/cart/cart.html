@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Корзина — SAFE IT PARK{% endblock %}
+{% block content %}
+<div style="padding:2rem 0 4rem;">
+  <div class="container">
+    <h1 style="font-size:1.5rem;font-weight:700;letter-spacing:-.02em;margin-bottom:1.75rem;">Корзина</h1>
+
+    {% if cart|length > 0 %}
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-8">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          {% for item in cart %}
+          <div class="card-s p-3 d-flex align-items-center gap-3">
+            <a href="{{ item.product.get_absolute_url }}" style="flex-shrink:0;">
+              <div style="width:68px;height:68px;border-radius:8px;overflow:hidden;background:var(--bg2);border:1px solid var(--border);">
+                {% with img=item.product.main_image %}
+                {% if img %}<img src="{{ img.image.url }}" style="width:100%;height:100%;object-fit:cover;">
+                {% else %}<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--border);"><i class="bi bi-camera"></i></div>{% endif %}
+                {% endwith %}
+              </div>
+            </a>
+            <div style="flex:1;min-width:0;">
+              <a href="{{ item.product.get_absolute_url }}" style="font-weight:600;font-size:.875rem;display:block;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ item.product.name }}</a>
+              <div style="font-size:.8rem;color:var(--muted);">{{ item.price|floatformat:0 }} сом / шт.</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+              <div style="display:flex;align-items:center;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+                <button onclick="doUpdate({{ item.product.pk }}, {{ item.quantity }}-1)" style="width:30px;height:32px;border:none;background:none;cursor:pointer;">−</button>
+                <span style="width:30px;text-align:center;font-weight:600;font-size:.875rem;">{{ item.quantity }}</span>
+                <button onclick="doUpdate({{ item.product.pk }}, {{ item.quantity }}+1)" style="width:30px;height:32px;border:none;background:none;cursor:pointer;">+</button>
+              </div>
+              <div style="font-weight:700;min-width:80px;text-align:right;font-size:.875rem;">{{ item.subtotal|floatformat:0 }} сом</div>
+              <button onclick="doRemove({{ item.product.pk }})" style="width:28px;height:28px;border:none;background:none;cursor:pointer;color:var(--muted);"><i class="bi bi-x-lg"></i></button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card-s p-4">
+          <div style="font-weight:700;font-size:.9375rem;margin-bottom:1.25rem;">Итого</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.875rem;">
+            <span style="color:var(--muted);">Товаров</span><span>{{ cart|length }} шт.</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:1.25rem;font-size:.875rem;">
+            <span style="color:var(--muted);">Доставка</span><span>по договорённости</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:1.125rem;font-weight:700;padding-top:1rem;border-top:1px solid var(--border);margin-bottom:1.25rem;">
+            <span>Итого</span><span>{{ cart.total|floatformat:0 }} сом</span>
+          </div>
+          <a href="{% url 'orders:checkout' %}" class="btn-dark w-100" style="justify-content:center;">Оформить заказ</a>
+          <a href="{% url 'catalog:list' %}" class="btn-light w-100 mt-2" style="justify-content:center;">Продолжить покупки</a>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:5rem 0;">
+      <div style="font-size:2.5rem;margin-bottom:14px;color:var(--muted);"><i class="bi bi-bag"></i></div>
+      <h3 style="font-weight:700;margin-bottom:8px;">Корзина пуста</h3>
+      <p style="color:var(--muted);margin-bottom:1.5rem;font-size:.9rem;">Добавьте товары из каталога</p>
+      <a href="{% url 'catalog:list' %}" class="btn-dark">Перейти в каталог</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function doUpdate(pk, qty) {
+  if (qty < 1) { doRemove(pk); return; }
+  fetch('/cart/update/'+pk+'/', {method:'POST', headers:{'X-CSRFToken':getCookie('csrftoken'),'Content-Type':'application/x-www-form-urlencoded'}, body:'quantity='+qty}).then(()=>location.reload());
+}
+function doRemove(pk) {
+  fetch('/cart/remove/'+pk+'/', {method:'POST', headers:{'X-CSRFToken':getCookie('csrftoken')}}).then(()=>location.reload());
+}
+</script>
+{% endblock %}

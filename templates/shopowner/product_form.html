@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if action == 'add' %}Добавить товар{% else %}Редактировать{% endif %} — SAFE</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+body{font-family:'Inter',system-ui,sans-serif;background:#f5f5f5;color:#111;}
+.topbar{background:#fff;border-bottom:1px solid #e5e5e5;height:56px;display:flex;align-items:center;position:sticky;top:0;z-index:100;}
+.logo{font-size:1rem;font-weight:900;}.logo span{color:#FFD700;}
+.card-panel{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:24px;}
+.form-label{font-size:.78rem;font-weight:600;color:#555;margin-bottom:4px;}
+.form-control,.form-select{border:1.5px solid #e5e5e5;border-radius:8px;padding:10px 12px;font-family:inherit;font-size:.875rem;}
+.form-control:focus,.form-select:focus{border-color:#111;box-shadow:none;outline:none;}
+.btn-save{background:#111;color:#fff;border:none;border-radius:9px;padding:11px 28px;font-weight:700;font-size:.875rem;cursor:pointer;}
+.btn-save:hover{background:#FFD700;color:#111;}
+.btn-back{background:#fff;border:1px solid #e5e5e5;border-radius:9px;padding:10px 20px;font-weight:600;font-size:.875rem;text-decoration:none;color:#555;}
+.btn-back:hover{border-color:#111;color:#111;}
+.img-preview{width:90px;height:90px;border-radius:8px;object-fit:cover;border:1.5px solid #e5e5e5;}
+.form-check-input:checked{background-color:#111;border-color:#111;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="container d-flex align-items-center gap-3">
+    <div class="logo"><span>S</span>AFE</div>
+    <span style="font-size:.72rem;color:#aaa;border-left:1px solid #e5e5e5;padding-left:12px;">
+      {% if action == 'add' %}Добавить товар{% else %}Редактировать товар{% endif %}
+    </span>
+  </div>
+</div>
+
+<div class="container py-4" style="max-width:700px;">
+
+  {% if messages %}{% for msg in messages %}
+  <div class="alert alert-{{ msg.tags|default:'danger' }} mb-3 py-2" style="font-size:.85rem;">{{ msg }}</div>
+  {% endfor %}{% endif %}
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="card-panel mb-3">
+      <h6 class="fw-700 mb-3" style="font-size:.9rem;">Основная информация</h6>
+      <div class="mb-3">
+        <label class="form-label">Название *</label>
+        <input type="text" name="name" class="form-control" value="{{ product.name|default:'' }}" required placeholder="Например: IP-камера Hikvision 4MP">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Категория *</label>
+        <select name="category" class="form-select" required>
+          <option value="">— выберите —</option>
+          {% for cat in categories %}
+          <option value="{{ cat.pk }}" {% if product.category_id == cat.pk %}selected{% endif %}>{{ cat.icon }} {{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label">Цена (сом) *</label>
+          <input type="number" name="price" class="form-control" value="{{ product.price|default:'' }}" placeholder="0" step="0.01" min="0">
+        </div>
+        <div class="col-6">
+          <label class="form-label">Старая цена (сом)</label>
+          <input type="number" name="old_price" class="form-control" value="{{ product.old_price|default:'' }}" placeholder="необязательно" step="0.01" min="0">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Остаток (шт)</label>
+        <input type="number" name="stock" class="form-control" value="{{ product.stock|default:0 }}" min="0" style="max-width:140px;">
+      </div>
+    </div>
+
+    <div class="card-panel mb-3">
+      <h6 class="fw-700 mb-3" style="font-size:.9rem;">Описание и характеристики</h6>
+      <div class="mb-3">
+        <label class="form-label">Описание</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="Краткое описание товара">{{ product.description|default:'' }}</textarea>
+      </div>
+      <div class="mb-0">
+        <label class="form-label">Характеристики <span style="color:#aaa;">(каждая строка: Ключ: Значение)</span></label>
+        <textarea name="specs" class="form-control" rows="5" placeholder="Разрешение: 4MP&#10;Тип: IP&#10;IR: до 30м">{{ product.specs|default:'' }}</textarea>
+      </div>
+    </div>
+
+    <div class="card-panel mb-3">
+      <h6 class="fw-700 mb-3" style="font-size:.9rem;">Фотографии</h6>
+      {% if action == 'edit' and product.images.all %}
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        {% for img in product.images.all %}
+        <div style="position:relative;">
+          <img src="{{ img.image.url }}" class="img-preview">
+          {% if img.is_main %}<span style="position:absolute;top:4px;left:4px;background:#FFD700;color:#000;font-size:.55rem;font-weight:800;padding:2px 5px;border-radius:3px;">MAIN</span>{% endif %}
+          <div class="d-flex gap-1 mt-1">
+            <label style="font-size:.65rem;color:#888;cursor:pointer;">
+              <input type="radio" name="main_image" value="{{ img.pk }}" {% if img.is_main %}checked{% endif %} style="margin-right:3px;">главное
+            </label>
+            <label style="font-size:.65rem;color:#c62828;cursor:pointer;">
+              <input type="checkbox" name="delete_images" value="{{ img.pk }}" style="margin-right:3px;">удалить
+            </label>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <label class="form-label">Добавить фото</label>
+      <input type="file" name="images" class="form-control" multiple accept="image/*">
+      <div style="font-size:.72rem;color:#aaa;margin-top:4px;">Первое фото станет главным (для нового товара)</div>
+    </div>
+
+    <div class="card-panel mb-3">
+      <h6 class="fw-700 mb-3" style="font-size:.9rem;">Флаги</h6>
+      <div class="d-flex flex-wrap gap-3">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="is_active" id="ch_active" {% if action == 'add' or product.is_active %}checked{% endif %}>
+          <label class="form-check-label" for="ch_active" style="font-size:.85rem;font-weight:600;">Активен (виден на сайте)</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="is_new" id="ch_new" {% if product.is_new %}checked{% endif %}>
+          <label class="form-check-label" for="ch_new" style="font-size:.85rem;font-weight:600;">🆕 Новинка</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="is_hit" id="ch_hit" {% if product.is_hit %}checked{% endif %}>
+          <label class="form-check-label" for="ch_hit" style="font-size:.85rem;font-weight:600;">🔥 Хит продаж</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn-save">
+        <i class="bi bi-{% if action == 'add' %}plus-lg{% else %}check-lg{% endif %} me-1"></i>
+        {% if action == 'add' %}Добавить товар{% else %}Сохранить изменения{% endif %}
+      </button>
+      <a href="{% url 'shopowner:panel' %}" class="btn-back">Отмена</a>
+    </div>
+  </form>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

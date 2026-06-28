@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Оформление заказа — SAFE{% endblock %}
+{% block content %}
+<div class="container" style="max-width:860px;padding:28px 0 56px;">
+
+  <h1 style="font-size:1.4rem;font-weight:800;margin-bottom:4px;">Оформление заказа</h1>
+  <p style="color:#6b7280;font-size:.85rem;margin-bottom:24px;">Заполните данные — оператор свяжется с вами для подтверждения</p>
+
+  <div class="row g-4">
+
+    <!-- ФОРМА -->
+    <div class="col-lg-7">
+      <div class="card-s p-4">
+        {% if messages %}
+          {% for msg in messages %}
+          <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:.82rem;">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="post" action="{% url 'orders:checkout' %}">
+          {% csrf_token %}
+          <div style="margin-bottom:14px;">
+            <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:5px;">ФИО <span style="color:#dc2626;">*</span></label>
+            <input type="text" name="name" class="form-control" placeholder="Иванов Иван" required>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:5px;">Телефон <span style="color:#dc2626;">*</span></label>
+            <input type="tel" name="phone" class="form-control" placeholder="+996 XXX XX XX XX" required>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:5px;">Адрес (необязательно)</label>
+            <input type="text" name="address" class="form-control" placeholder="Город, улица, дом">
+          </div>
+          <div style="margin-bottom:20px;">
+            <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:5px;">Комментарий</label>
+            <textarea name="comment" rows="3" class="form-control" placeholder="Пожелания, удобное время..." style="resize:none;"></textarea>
+          </div>
+          <button type="submit" style="width:100%;background:#1a56db;color:#fff;border:none;border-radius:8px;padding:13px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:inherit;transition:.2s;" onmouseover="this.style.background='#1141a8'" onmouseout="this.style.background='#1a56db'">
+            Подтвердить заказ
+          </button>
+          <p style="text-align:center;color:#9ca3af;font-size:.75rem;margin-top:10px;">Мы перезвоним для подтверждения заказа</p>
+        </form>
+      </div>
+    </div>
+
+    <!-- СВОДКА ЗАКАЗА -->
+    <div class="col-lg-5">
+      <div class="card-s p-4" style="position:sticky;top:70px;">
+        <div style="font-weight:700;font-size:.9rem;margin-bottom:14px;">Ваш заказ</div>
+        {% for item in cart %}
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #f3f4f6;">
+          <div style="flex:1;padding-right:10px;">
+            <div style="font-size:.82rem;font-weight:600;line-height:1.35;">{{ item.product.name|truncatechars:40 }}</div>
+            <div style="font-size:.75rem;color:#9ca3af;margin-top:2px;">{{ item.quantity }} шт. × {{ item.price|floatformat:0 }} сом</div>
+          </div>
+          <div style="font-weight:700;font-size:.875rem;white-space:nowrap;">{{ item.subtotal|floatformat:0 }} сом</div>
+        </div>
+        {% endfor %}
+        <div style="display:flex;justify-content:space-between;font-size:1.05rem;font-weight:800;padding-top:4px;">
+          <span>Итого</span>
+          <span style="color:#1a56db;">{{ cart.total|floatformat:0 }} сом</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
